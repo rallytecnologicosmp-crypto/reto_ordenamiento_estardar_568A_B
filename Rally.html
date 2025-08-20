@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Empareja colores de cable RJ-45</title>
+<style>
+body { font-family: Arial; padding: 20px; }
+.contenedor { display: flex; gap: 50px; }
+.respuestas, .preguntas { border: 1px solid #ccc; padding: 20px; border-radius: 8px; }
+.item { padding: 8px; margin: 5px; background: #f0f0f0; border: 1px solid #999; cursor: grab; width: 120px; text-align:center; }
+.dropzone { padding: 10px; margin: 5px; border: 2px dashed #999; min-width: 120px; min-height: 25px; text-align:center; }
+button { margin-top: 20px; padding: 10px 20px; }
+</style>
+</head>
+<body>
+
+<h2>Armado de cable RJ-45</h2>
+
+<label for="estandar">Selecciona el estándar:</label>
+<select id="estandar">
+  <option value="">--Selecciona--</option>
+  <option value="A">568A</option>
+  <option value="B">568B</option>
+</select>
+
+<div class="contenedor">
+  <div class="respuestas" id="respuestas">
+    <h3>Colores disponibles:</h3>
+    <!-- Los colores se llenarán dinámicamente -->
+  </div>
+
+  <div class="preguntas">
+    <h3>Pines 1 a 8:</h3>
+    <div class="dropzone" data-pin="1"></div>
+    <div class="dropzone" data-pin="2"></div>
+    <div class="dropzone" data-pin="3"></div>
+    <div class="dropzone" data-pin="4"></div>
+    <div class="dropzone" data-pin="5"></div>
+    <div class="dropzone" data-pin="6"></div>
+    <div class="dropzone" data-pin="7"></div>
+    <div class="dropzone" data-pin="8"></div>
+  </div>
+</div>
+
+<button onclick="verificar()">Verificar puntaje</button>
+<div id="resultado" style="margin-top:20px; font-weight:bold;"></div>
+
+<script>
+const respuestasDiv = document.getElementById('respuestas');
+const dropzones = document.querySelectorAll('.dropzone');
+
+const coloresA = ["Blanco-Verde","Verde","Blanco-Naranja","Azul","Blanco-Azul","Naranja","Blanco-Marrón","Marrón"];
+const coloresB = ["Blanco-Naranja","Naranja","Blanco-Verde","Azul","Blanco-Azul","Verde","Blanco-Marrón","Marrón"];
+
+document.getElementById('estandar').addEventListener('change', function() {
+  respuestasDiv.innerHTML = '<h3>Colores disponibles:</h3>'; // limpiar
+  
+let colores = this.value === "A" ? [...coloresA] : [...coloresB];
+
+// Mezclar colores aleatoriamente (Fisher–Yates)
+for (let i = colores.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [colores[i], colores[j]] = [colores[j], colores[i]];
+}
+
+colores.forEach((color, index) => {
+  const div = document.createElement('div');
+  div.className = 'item';
+  div.id = 'item'+index;
+  div.draggable = true;
+  div.textContent = color;
+  respuestasDiv.appendChild(div);
+
+  div.addEventListener('dragstart', e => {
+    e.dataTransfer.setData('text', e.target.id);
+  });
+});
+
+});
+
+// Drag & Drop
+dropzones.forEach(zone => {
+  zone.addEventListener('dragover', e => e.preventDefault());
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    const id = e.dataTransfer.getData('text');
+    const dragged = document.getElementById(id);
+    if(zone.childNodes.length === 0){
+      zone.appendChild(dragged);
+    }
+  });
+});
+
+// Verificar
+function verificar(){
+  const estandar = document.getElementById('estandar').value;
+  if(!estandar){
+    alert("Selecciona un estándar primero");
+    return;
+  }
+  const correctos = estandar === "A" ? coloresA : coloresB;
+  let score = 0;
+  dropzones.forEach((zone,index)=>{
+    if(zone.firstChild && zone.firstChild.textContent === correctos[index]){
+      score++;
+    }
+  });
+  document.getElementById('resultado').textContent = `Has colocado correctamente ${score} de 8 pines.`;
+}
+</script>
+
+</body>
+</html>
